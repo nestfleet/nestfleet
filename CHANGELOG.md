@@ -21,6 +21,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- AI SDK upgraded together: `ai` 7.0.168 → 7.0.188, `@ai-sdk/anthropic` 4.0.113, `@ai-sdk/openai` 4.0.128, `@ai-sdk/google` 4.0.130 (single `@ai-sdk/provider` 4.0.40 / `provider-utils` 5.0.87). Was held until zod 4 (OPS-M-10). No behaviour change measured: provider request bodies, `temperature` handling per model, retries and parsed agent outputs are identical to 7.0.168.
 - API validation errors (400/422): the top-level shape (`error`, `details`) is unchanged, but the zod issue objects inside `details` follow zod 4 — no `received` field, `expected`/`options` become `values`, codes like `invalid_literal`/`invalid_enum_value` become `invalid_value`, and messages are reworded. Clients should key on HTTP status and `path`, not on issue text. `.url()` fields now return the value with surrounding whitespace, tabs and newlines stripped.
 - Pricing section: paid plan cards blurred in community/open-source builds
 - Removed DRAFT banner from `/terms` and `/privacy` pages
