@@ -1,6 +1,6 @@
 # OPS-M-10 — zod 3 → 4 migration
 
-> **Status:** Spec — not started
+> **Status:** ✅ Implemented 2026-12-03 (branch `ops/OPS-M-10-zod4`) — see §9
 > **Size:** M (re-estimated from L after measurement, see "Evidence")
 > **Priority:** P1 — **hard deadline 2026-12-31** (audit-gate exception expires; CI turns red on purpose)
 > **Depends on:** nothing. **Unblocks:** removal of the OPS-M-09 audit exception, the held AI SDK upgrade (ai ≥7.0.169).
@@ -38,7 +38,7 @@ it with measurements.
 | Type-check | 55 files | **72 errors in 16 files.** 51 are one mechanical pattern (`z.record(x)` → `z.record(z.string(), x)`). | Low |
 | Unit tests | — | **1604 / 1605 pass.** 1 failure: `config.test.ts` NF-UNIT-CFG-01 (`TELEMETRY_ENABLED`, see §3.1). | Low |
 | Integration tests (API + Postgres) | — | **Fail set identical to `main`** (same 10 known baseline failures, 0 new, 0 fixed). | Low |
-| AI provider schemas (6 agents + 11 tools) | "will change" | **All 17 byte-identical** zod 3 vs zod 4 through `asSchema(zodSchema(...)).jsonSchema` (verified the zod 4 run used real zod 4 instances). LLMs receive exactly the same instructions. | Low |
+| AI provider schemas (6 agents + 11 tools) | "will change" | **All 17 semantically identical** (same keys, values and `properties` order; zod 4 only reorders keys inside each definition, e.g. `$schema` first — corrected 2026-12-03, it was not byte-identical) zod 3 vs zod 4 through `asSchema(zodSchema(...)).jsonSchema` (verified the zod 4 run used real zod 4 instances). LLMs receive exactly the same instructions. | Low |
 | Startup config (boot path) | 22 defaults at risk | Differential parse of real `config.ts`: **1 key differs** — `TELEMETRY_ENABLED` when unset (§3.1). With vars set explicitly: 0 differences. | Low (dormant) |
 | Strict formats (`email` 21, `url` 8, `datetime` 3, `uuid` **0**) | stricter → users locked out | 40 tricky inputs (apostrophes, `+tags`, IDN, IPs, `postgres://`, `http://ollama:11434`, offsets, …): **0 accept/reject differences.** | None |
 | `.default()` short-circuit (61 sites) | silent wrong values | Only 4 sites put `.default()` after `transform/pipe/preprocess`; **1 changes behaviour** (`TELEMETRY_ENABLED`). The 5 object/array defaults are plain `[]`/`{}` — unaffected. | Low |
@@ -134,7 +134,7 @@ SDK upgrade (separate PR right after, now unblocked), postgres.js 4.
 
 **Must stay identical to the measurements in §2**
 - [ ] `tsc --noEmit` 0 errors; unit all green; integration fail set == `main` baseline.
-- [ ] Provider wire schemas: re-run the schema dump — all 17 still byte-identical to zod 3 output.
+- [ ] Provider wire schemas: re-run the schema dump — all 17 still semantically identical to zod 3 output (sorted-key compare + `properties` order).
 - [ ] Config differential (unset env + explicit env): only `TELEMETRY_ENABLED` differs, and now as boolean `false`.
 - [ ] `node scripts/audit-gate.mjs` passes **with the allowlist entry removed**.
 
@@ -168,3 +168,37 @@ zod 4 installed into a detached worktree of `main`, then
 an `asSchema(zodSchema(schema)).jsonSchema` dump of every agent/tool schema on both trees,
 a fresh-process import of `src/shared/config.ts` under a synthetic env on both trees, and a
 200,000-element array probe against `zod@3.25.76`, `zod@4.6.7` and `zod@4.6.7/v3`.
+
+---
+
+## 9. Implementation record (2026-12-03)
+
+Re-measured on `main` @ `cb158ab` before coding: the §2 numbers held (72 TS errors / 16 files, unit
+1604/1605, integration fail set == `main`, config: 1 diff unset / 0 diffs with all 78 keys set).
+
+| Step | Commit message prefix | Check after the step |
+|---|---|---|
+| 1 zod ^4.6.7 | `chore(deps): zod 3.25.76 -> 4.6.7` | 1 zod copy; npm 10.9 `ci --dry-run` OK; prod audit 0 |
+| 2 `z.record` (51) | `refactor(zod4): z.record(x)` | 72 → 21 TS errors; 7-input record probe identical on zod 3/4 (incl. `__proto__` stripped) |
+| 3 normaliser types | `refactor(zod4): normaliser return types` | 21 → 1; **126 canned LLM answers through real `generateObject`: identical outcomes** (51 parsed / 75 rejected) |
+| 4 `TELEMETRY_ENABLED` | `fix(config): TELEMETRY_ENABLED boolEnv` | 0 TS errors; config identical to zod 3 (empty env, all keys true, all keys false) |
+| 5 array caps (8) | `fix(security): cap the 8 request-facing arrays` | 200k bad items: capped 1 issue / 1 ms / +0 MB vs uncapped 200k / +96 MB |
+| 6 allowlist entry removed | `chore(security): remove the zod audit-gate exception` | gate passes; control (`main` + empty allowlist) fails |
+| 7 tests (39) | `test(zod4): regression tests` | unit 1644/1644; mutation-checked (every cap, the default, a `zod/v3` import) |
+
+**Deviations from §4:**
+- Normaliser types use `z.ZodType<number, number>` (Output, Input), not `z.ZodType<number>` — the
+  1-arg form makes the input `unknown`, and `runAgent`'s generics need input === output.
+- `notification-prefs` answers validation failures with **422** (existing contract), not 400; its
+  cap test asserts 422.
+
+**Route sweep (zod 3 vs zod 4, same bad inputs):** 127 routes / 668 requests — **0 status-code
+differences**. 13 pre-existing 5xx/timeouts identical on both (roles router 500s on bad bodies;
+`GET …/events` is SSE). Validation `details[]` issue internals follow zod 4 (no `received`,
+`values` instead of `expected`/`options`, `invalid_value` codes, reworded messages); top-level
+`{error, details}` unchanged; no console/script consumer reads issue internals. Logged in CHANGELOG.
+
+**Pre-existing findings (not changed here, follow-ups):** roles router returns 500 for malformed/invalid
+bodies; `/webhooks/email` has no `bodyLimit` (the new caps bound its arrays); model answers with a
+numeric string confidence (`"0.8"`) or ```` ```json ```` fences are rejected on zod 3 and 4 alike.
+

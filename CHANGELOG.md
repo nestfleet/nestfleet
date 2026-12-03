@@ -11,6 +11,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- zod upgraded 3 → 4.6.7 (OPS-M-10): fixes GHSA-mrhx-c7xc-m3w5 (memory exhaustion on large invalid arrays). Request-facing arrays now have length caps (users `roles` 20 / `productIds` 500, knowledge-asset `sourceRefs` 100, notification-prefs `email_disabled_events` 100, inbound email `Headers` 1000 / `Attachments` 200); larger arrays are rejected with a single validation issue. The temporary CI audit exception (OPS-M-09) is removed.
 - AES-256-GCM encryption key renamed to `SECRET_ENCRYPTION_KEY` (64 hex chars); `ENCRYPTION_KEY` deprecated with warning
 - Internal cron endpoints (`/cases/trigger-triage`, `/notifications/trigger`) now fail-closed when `INTERNAL_CRON_SECRET` is unset
 - Email webhook endpoint requires `EMAIL_WEBHOOK_SECRET` header; rejects if unset
@@ -20,6 +21,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- API validation errors (400/422): the top-level shape (`error`, `details`) is unchanged, but the zod issue objects inside `details` follow zod 4 — no `received` field, `expected`/`options` become `values`, codes like `invalid_literal`/`invalid_enum_value` become `invalid_value`, and messages are reworded. Clients should key on HTTP status and `path`, not on issue text.
 - Pricing section: paid plan cards blurred in community/open-source builds
 - Removed DRAFT banner from `/terms` and `/privacy` pages
 - `docker-publish.yml` removed — image publish now inline in `ci.yml`
