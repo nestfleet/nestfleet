@@ -88,7 +88,7 @@ export const CaseRowSchema = z.object({
   confidence:            z.number().nullable(),
   current_persona:       CasePersonaSchema.nullable(),
   assigned_lead_role:    LeadRoleSchema.nullable(),
-  triage_output:         z.record(z.unknown()).nullable(),
+  triage_output:         z.record(z.string(), z.unknown()).nullable(),
   github_issue_ref:      z.string().nullable(),
   signal_text:           z.string().nullable(),
   created_at:            z.date(),
@@ -102,7 +102,7 @@ export const CaseRowSchema = z.object({
   ai_resolved:           z.boolean().optional(),
   // DEFERRED-24: AI draft reply stored when auto-send gates fail → awaiting-lead
   draft_reply:           z.string().nullable().optional(),
-  draft_metadata:        z.record(z.unknown()).nullable().optional(),
+  draft_metadata:        z.record(z.string(), z.unknown()).nullable().optional(),
   // QE-05: failure context written by DLQ handler; null when not in processing-failed state
   processing_error:      ProcessingErrorSchema.nullable().optional(),
 })
@@ -121,7 +121,7 @@ export const CaseInsertSchema = z.object({
   confidence:           z.number().min(0).max(1).optional(),
   current_persona:      CasePersonaSchema.optional(),
   assigned_lead_role:   LeadRoleSchema.optional(),
-  triage_output:        z.record(z.unknown()).optional(),
+  triage_output:        z.record(z.string(), z.unknown()).optional(),
   github_issue_ref:     z.string().optional(),
   signal_text:          z.string().optional(),
 })
@@ -139,7 +139,7 @@ export const CaseUpdateSchema = z.object({
   confidence:           z.number().min(0).max(1).optional(),
   current_persona:      CasePersonaSchema.optional(),
   assigned_lead_role:   LeadRoleSchema.optional(),
-  triage_output:        z.record(z.unknown()).optional(),
+  triage_output:        z.record(z.string(), z.unknown()).optional(),
   github_issue_ref:     z.string().optional(),
   resolved_at:          z.date().optional(),
   closed_at:            z.date().optional(),

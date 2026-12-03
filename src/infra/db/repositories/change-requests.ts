@@ -62,18 +62,18 @@ export const ChangeRequestRowSchema = z.object({
   github_issue_url:     z.string().nullable(),
   github_pr_number:     z.number().nullable(),
   github_pr_url:        z.string().nullable(),
-  approval_record:      z.record(z.unknown()).nullable(),
-  validation_record:    z.record(z.unknown()).nullable(),
+  approval_record:      z.record(z.string(), z.unknown()).nullable(),
+  validation_record:    z.record(z.string(), z.unknown()).nullable(),
   approved_at:          z.date().nullable(),
   rejected_at:          z.date().nullable(),
   rejection_rationale:  z.string().nullable(),
   completed_at:         z.date().nullable(),
   // SLICE-13: CI / deploy tracking
   ci_status:            CiStatusSchema.nullable(),
-  ci_details:           z.record(z.unknown()).nullable(),
+  ci_details:           z.record(z.string(), z.unknown()).nullable(),
   merged_at:            z.date().nullable(),
   deploy_status:        DeployStatusSchema.nullable(),
-  deploy_details:       z.record(z.unknown()).nullable(),
+  deploy_details:       z.record(z.string(), z.unknown()).nullable(),
   // 0039: origin track
   cr_track:             CrTrackSchema,
   created_at:           z.date(),
@@ -95,8 +95,8 @@ export const ChangeRequestInsertSchema = z.object({
   github_repo:          z.string().optional(),
   github_issue_number:  z.number().optional(),
   github_issue_url:     z.string().optional(),
-  approval_record:      z.record(z.unknown()).optional(),
-  validation_record:    z.record(z.unknown()).optional(),
+  approval_record:      z.record(z.string(), z.unknown()).optional(),
+  validation_record:    z.record(z.string(), z.unknown()).optional(),
   cr_track:             CrTrackSchema.optional(),
 })
 export type ChangeRequestInsert = z.infer<typeof ChangeRequestInsertSchema>
@@ -115,18 +115,18 @@ export const ChangeRequestUpdateSchema = z.object({
   github_issue_url:     z.string().optional(),
   github_pr_number:     z.number().optional(),
   github_pr_url:        z.string().optional(),
-  approval_record:      z.record(z.unknown()).optional(),
-  validation_record:    z.record(z.unknown()).optional(),
+  approval_record:      z.record(z.string(), z.unknown()).optional(),
+  validation_record:    z.record(z.string(), z.unknown()).optional(),
   approved_at:          z.date().optional(),
   rejected_at:          z.date().optional(),
   rejection_rationale:  z.string().optional(),
   completed_at:         z.date().optional(),
   // SLICE-13: CI / deploy tracking
   ci_status:            CiStatusSchema.optional(),
-  ci_details:           z.record(z.unknown()).optional(),
+  ci_details:           z.record(z.string(), z.unknown()).optional(),
   merged_at:            z.date().optional(),
   deploy_status:        DeployStatusSchema.optional(),
-  deploy_details:       z.record(z.unknown()).optional(),
+  deploy_details:       z.record(z.string(), z.unknown()).optional(),
 })
 export type ChangeRequestUpdate = z.infer<typeof ChangeRequestUpdateSchema>
 

@@ -33,13 +33,14 @@ export const knowledgeAssetsRouter = new Hono<{ Variables: AuthVariables }>()
 
 // ── Schemas ──────────────────────────────────────────────────────────────────
 
+// .max() caps: zod 4 rejects an oversized array BEFORE validating its elements (GHSA-mrhx-c7xc-m3w5, OPS-M-10).
 const CreateAssetBodySchema = z.object({
   caseId:     z.string().min(1),
   assetType:  KnowledgeAssetTypeSchema,
   title:      z.string().min(5),
   content:    z.string().min(20),
   confidence: z.number().min(0).max(1).optional().default(0),
-  sourceRefs: z.array(z.string()).optional().default([]),
+  sourceRefs: z.array(z.string()).max(100).optional().default([]),
 })
 
 const ReviewBodySchema = z.object({

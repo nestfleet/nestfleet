@@ -18,10 +18,8 @@ const ConfigSchema = z.object({
     .string()
     .regex(/^nf_lic_[0-9a-f]{32}$/)
     .optional(),
-  TELEMETRY_ENABLED: z
-    .string()
-    .transform((v) => v === "true")
-    .default("false"),
+  // Mirrors src/shared/config.ts (boolEnv). zod 4 does not run defaults through transforms.
+  TELEMETRY_ENABLED: z.preprocess((v) => v === "true" || v === true, z.boolean()).default(false),
 })
 
 describe("Config schema", () => {

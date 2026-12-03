@@ -33,9 +33,9 @@ export const AuditEventRowSchema = z.object({
   actor_type:     z.string(),
   actor_ref:      z.string(),
   action:         z.string(),
-  before_state:   z.record(z.unknown()).nullable(),
-  after_state:    z.record(z.unknown()).nullable(),
-  metadata:       z.record(z.unknown()),
+  before_state:   z.record(z.string(), z.unknown()).nullable(),
+  after_state:    z.record(z.string(), z.unknown()).nullable(),
+  metadata:       z.record(z.string(), z.unknown()),
   occurred_at:    z.date(),
 })
 export type AuditEventRow = z.infer<typeof AuditEventRowSchema>
@@ -47,9 +47,9 @@ export const AuditEventInsertSchema = z.object({
   actor_type:   z.string(),
   actor_ref:    z.string(),
   action:       z.string(),
-  before_state: z.record(z.unknown()).optional(),
-  after_state:  z.record(z.unknown()).optional(),
-  metadata:     z.record(z.unknown()).optional(),
+  before_state: z.record(z.string(), z.unknown()).optional(),
+  after_state:  z.record(z.string(), z.unknown()).optional(),
+  metadata:     z.record(z.string(), z.unknown()).optional(),
   occurred_at:  z.date().optional(),
 })
 export type AuditEventInsert = z.infer<typeof AuditEventInsertSchema>

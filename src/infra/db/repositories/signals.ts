@@ -45,14 +45,14 @@ export const SignalRowSchema = z.object({
   source_type:         SignalSourceTypeSchema,
   source_ref:          z.string().nullable(),
   received_at:         z.date(),
-  raw_payload:         z.record(z.unknown()),
-  normalized_payload:  z.record(z.unknown()),
+  raw_payload:         z.record(z.string(), z.unknown()),
+  normalized_payload:  z.record(z.string(), z.unknown()),
   identity_id:         z.string().nullable(),
   conversation_id:     z.string().nullable(),
   case_id:             z.string().nullable(),
   processing_status:   SignalProcessingStatusSchema,
   channel_thread_id:   z.string().nullable(),
-  channel_context:     z.record(z.unknown()).nullable(),
+  channel_context:     z.record(z.string(), z.unknown()).nullable(),
   created_at:          z.date(),
 })
 export type SignalRow = z.infer<typeof SignalRowSchema>
@@ -60,27 +60,27 @@ export type SignalRow = z.infer<typeof SignalRowSchema>
 export const SignalInsertSchema = z.object({
   product_id:          z.string(),
   source_type:         SignalSourceTypeSchema,
-  raw_payload:         z.record(z.unknown()),
+  raw_payload:         z.record(z.string(), z.unknown()),
   source_ref:          z.string().optional(),
   received_at:         z.date().optional(),
-  normalized_payload:  z.record(z.unknown()).optional(),
+  normalized_payload:  z.record(z.string(), z.unknown()).optional(),
   identity_id:         z.string().optional(),
   conversation_id:     z.string().optional(),
   case_id:             z.string().optional(),
   processing_status:   SignalProcessingStatusSchema.optional(),
   channel_thread_id:   z.string().optional(),
-  channel_context:     z.record(z.unknown()).optional(),
+  channel_context:     z.record(z.string(), z.unknown()).optional(),
 })
 export type SignalInsert = z.infer<typeof SignalInsertSchema>
 
 export const SignalUpdateSchema = z.object({
-  normalized_payload: z.record(z.unknown()).optional(),
+  normalized_payload: z.record(z.string(), z.unknown()).optional(),
   identity_id:        z.string().optional(),
   conversation_id:    z.string().optional(),
   case_id:            z.string().optional(),
   processing_status:  SignalProcessingStatusSchema.optional(),
   channel_thread_id:  z.string().optional(),
-  channel_context:    z.record(z.unknown()).optional(),
+  channel_context:    z.record(z.string(), z.unknown()).optional(),
 })
 export type SignalUpdate = z.infer<typeof SignalUpdateSchema>
 

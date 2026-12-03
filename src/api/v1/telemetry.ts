@@ -57,7 +57,7 @@ export const telemetryRouter = new Hono()
 const PingBodySchema = z.object({
   instanceId: z.string().min(1).max(200),
   version:    z.string().min(1).max(50),
-  payload:    z.record(z.unknown()).optional(),
+  payload:    z.record(z.string(), z.unknown()).optional(),
 })
 
 telemetryRouter.post("/ping", async (c) => {

@@ -23,7 +23,7 @@ export const IdentityRowSchema = z.object({
   display_name:     z.string().nullable(),
   email_addresses:  z.array(z.string()),
   telegram_handles: z.array(z.string()),
-  external_refs:    z.record(z.unknown()),
+  external_refs:    z.record(z.string(), z.unknown()),
   created_at:       z.date(),
   updated_at:       z.date(),
 })
@@ -35,7 +35,7 @@ export const IdentityInsertSchema = z.object({
   display_name:     z.string().optional(),
   email_addresses:  z.array(z.string()).optional(),
   telegram_handles: z.array(z.string()).optional(),
-  external_refs:    z.record(z.unknown()).optional(),
+  external_refs:    z.record(z.string(), z.unknown()).optional(),
 })
 export type IdentityInsert = z.infer<typeof IdentityInsertSchema>
 
@@ -43,7 +43,7 @@ export const IdentityUpdateSchema = z.object({
   display_name:     z.string().optional(),
   email_addresses:  z.array(z.string()).optional(),
   telegram_handles: z.array(z.string()).optional(),
-  external_refs:    z.record(z.unknown()).optional(),
+  external_refs:    z.record(z.string(), z.unknown()).optional(),
 })
 export type IdentityUpdate = z.infer<typeof IdentityUpdateSchema>
 
