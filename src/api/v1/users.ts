@@ -75,19 +75,20 @@ function sanitizeUser(user: {
 
 // ── Request schemas ───────────────────────────────────────────────────────────
 
+// .max() caps: zod 4 rejects an oversized array BEFORE validating its elements (GHSA-mrhx-c7xc-m3w5, OPS-M-10).
 const CreateUserBodySchema = z.object({
   email:       z.string().email(),
   password:    z.string().min(8, "Password must be at least 8 characters"),
   displayName: z.string().optional(),
-  roles:       z.array(z.string()).min(1, "At least one role is required"),
-  productIds:  z.array(z.string()).optional(),
+  roles:       z.array(z.string()).min(1, "At least one role is required").max(20),
+  productIds:  z.array(z.string()).max(500).optional(),
 })
 
 const UpdateUserBodySchema = z.object({
   email:       z.string().email().optional(),
   displayName: z.string().nullable().optional(),
-  roles:       z.array(z.string()).optional(),
-  productIds:  z.array(z.string()).optional(),
+  roles:       z.array(z.string()).max(20).optional(),
+  productIds:  z.array(z.string()).max(500).optional(),
 }).refine(
   (d) => d.email !== undefined || d.displayName !== undefined || d.roles !== undefined || d.productIds !== undefined,
   { message: "At least one field must be provided" },

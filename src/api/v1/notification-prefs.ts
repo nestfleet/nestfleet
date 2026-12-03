@@ -26,8 +26,9 @@ export const notificationPrefsRouter = new Hono<{ Variables: AuthVariables }>()
 
 // ── Schemas ───────────────────────────────────────────────────────────────────
 
+// .max() caps: zod 4 rejects an oversized array BEFORE validating its elements (GHSA-mrhx-c7xc-m3w5, OPS-M-10).
 const NotificationPrefsBodySchema = z.object({
-  email_disabled_events: z.array(z.string()),
+  email_disabled_events: z.array(z.string()).max(100),
 })
 
 // ── GET /api/v1/products/:productId/notification-preferences ──────────────────
