@@ -118,10 +118,9 @@ const ConfigSchema = z.object({
   CONSOLE_ORIGIN: optionalUrl,
 
   // Telemetry (opt-in)
-  TELEMETRY_ENABLED: z
-    .string()
-    .transform((v) => v === "true")
-    .default("false"),
+  // zod 4: .default() short-circuits and is NOT run through .transform(), so the default
+  // must already be the output type (boolean). boolEnv keeps the same rule: only "true" is true.
+  TELEMETRY_ENABLED: boolEnv.default(false),
 
   // Self-report: stable identifier for this instance (auto-generated UUID if unset)
   INSTANCE_ID: z.string().optional(),
