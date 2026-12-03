@@ -265,7 +265,13 @@ export function LineageGraph({ response, productId, onActionComplete }: LineageG
               onNodeClick={handleNodeClick}
               onPaneClick={handlePaneClick}
               fitView
-              fitViewOptions={{ padding: 0.2 }}
+              // @xyflow/react 13 reads a bare number as pixels. "8%" matches the
+              // v12 legacy padding 0.2 (upstream mapping: p / (2 + 2p)).
+              fitViewOptions={{ padding: "8%" }}
+              // v13 follows the OS colour scheme by default. Pin the v12 default
+              // ("light"): our zinc overrides on Controls/MiniMap/Background
+              // were tuned against it.
+              forceColorMode="light"
               minZoom={0.1}
               maxZoom={1.5}
               proOptions={{ hideAttribution: true }}
