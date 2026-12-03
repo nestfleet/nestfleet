@@ -207,6 +207,23 @@ app.use("/webhooks/chat/*", cors({
   credentials: false,
 }))
 
+// ── Webhook body limits ───────────────────────────────────────────────────────
+// /webhooks/* sits outside the /api/* cap and Caddy sets none, so these routes — which
+// read the body BEFORE authenticating (public widgets, or signature checks that need the
+// raw body) — could be sent unbounded bodies. Each cap sits above the largest legitimate
+// payload. Registered after the CORS blocks so widget 413s keep CORS headers.
+//   contact-form / chat: public; largest valid body ≈ 11 KB / 5 KB (schema field maxes)
+//   github: GitHub caps webhook payloads at 25 MB
+//   stripe: no documented cap; Stripe events are small — 5 MB matches the /api/* cap
+// Deliberately NOT limited: /webhooks/email (Postmark inbound carries up to 35 MB of
+// base64 attachments; a 413 there loses customer mail) and /webhooks/external — both
+// authenticate before reading the body.
+
+app.use("/webhooks/contact-form/*", limitBody(64 * 1024))
+app.use("/webhooks/chat/*", limitBody(64 * 1024))
+app.use("/webhooks/github/*", limitBody(25 * 1024 * 1024))
+app.use("/webhooks/stripe", limitBody(5 * 1024 * 1024))
+
 // ── Webhooks ──────────────────────────────────────────────────────────────────
 
 app.route("/webhooks/email", emailWebhookRouter)

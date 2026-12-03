@@ -24,6 +24,8 @@
  */
 
 import { Hono } from "hono"
+import type { Context } from "hono"
+import { z } from "zod"
 import { requireAuth, requireRole, requireTier } from "../../auth/middleware.js"
 import type { AuthVariables } from "../../auth/middleware.js"
 import {
@@ -54,6 +56,59 @@ import {
 } from "../../rbac/permission-engine.js"
 
 const DEFAULT_ROLE_IDS = ["admin", "operator", "support_lead", "knowledge_lead"]
+
+// ── Request body validation ───────────────────────────────────────────────────
+// Every write body is validated before use. Without this, a malformed body crashed the
+// handler (500), and PUT .../permissions with a string instead of an array spread it into
+// single characters — replacing the role's permissions with "c","a","s",… (200 OK).
+// Length caps are generous: all columns are TEXT, so they only bound new writes.
+
+const KNOWN_PERMISSION_IDS = new Set(PERMISSION_REGISTRY.map((p) => p.id))
+const permissionId = z
+  .string()
+  .refine((id) => KNOWN_PERMISSION_IDS.has(id), { message: "Unknown permission id" })
+
+const CreateRoleBodySchema = z.object({
+  name:        z.string().trim().min(1).max(200),
+  key:         z.string().min(1).max(100),
+  description: z.string().max(1000).optional(),
+  clone_from:  z.string().min(1).max(100).optional(),
+})
+const UpdateRolePermissionsBodySchema = z.object({
+  // .max() first: zod 4 rejects an oversized array before checking its elements (OPS-M-10).
+  permissions: z.array(permissionId).max(100),
+})
+const UpdateRoleBodySchema = z.object({
+  name:        z.string().trim().min(1).max(200).optional(),
+  description: z.string().max(1000).optional(),
+})
+const UserOverrideBodySchema = z.object({
+  permission_id: permissionId,
+  granted:       z.boolean(),
+})
+const SsoMappingBodySchema = z.object({
+  group_name: z.string().trim().min(1).max(256),
+})
+
+type ParsedBody<T> = { ok: true; data: T } | { ok: false; response: Response }
+
+/** Parse + validate a JSON body; on failure returns the 400 response to send. */
+async function parseBody<T>(c: Context, schema: z.ZodType<T>): Promise<ParsedBody<T>> {
+  let raw: unknown
+  try {
+    raw = await c.req.json()
+  } catch {
+    return { ok: false, response: c.json({ error: "VALIDATION", message: "Invalid JSON body" }, 400) }
+  }
+  const parsed = schema.safeParse(raw)
+  if (!parsed.success) {
+    return {
+      ok: false,
+      response: c.json({ error: "VALIDATION", message: "Invalid request body", details: parsed.error.issues }, 400),
+    }
+  }
+  return { ok: true, data: parsed.data }
+}
 
 export const rolesRouter = new Hono<{ Variables: AuthVariables }>()
 
@@ -139,16 +194,9 @@ rolesRouter.post(
   async (c) => {
     const productId = c.req.param("productId")
     const user = c.get("user")
-    const body = await c.req.json<{
-      name: string
-      key: string
-      description?: string
-      clone_from?: string
-    }>()
-
-    if (!body.name || !body.key) {
-      return c.json({ error: "VALIDATION", message: "name and key are required" }, 400)
-    }
+    const parsedBody = await parseBody(c, CreateRoleBodySchema)
+    if (!parsedBody.ok) return parsedBody.response
+    const body = parsedBody.data
 
     if (!validateRoleKey(body.key)) {
       return c.json({ error: "VALIDATION", message: "key must be lowercase alphanumeric with hyphens/underscores" }, 400)
@@ -217,10 +265,11 @@ rolesRouter.put(
     }
 
     const user = c.get("user")
-    const body = await c.req.json<{ permissions: string[] }>()
+    const parsedBody = await parseBody(c, UpdateRolePermissionsBodySchema)
+    if (!parsedBody.ok) return parsedBody.response
 
     // Resolve dependencies
-    const resolved = resolveDependencies(new Set(body.permissions ?? []))
+    const resolved = resolveDependencies(new Set(parsedBody.data.permissions))
     const permissionsArray = [...resolved]
 
     // Compute impact preview
@@ -270,8 +319,13 @@ rolesRouter.patch(
       return c.json({ error: "VALIDATION", message: "Cannot rename a default role" }, 400)
     }
 
-    const body = await c.req.json<{ name?: string; description?: string }>()
-    const updated = await updateCustomRole(roleId, productId, body)
+    const parsedBody = await parseBody(c, UpdateRoleBodySchema)
+    if (!parsedBody.ok) return parsedBody.response
+    const { name, description } = parsedBody.data
+    const updated = await updateCustomRole(roleId, productId, {
+      ...(name !== undefined ? { name } : {}),
+      ...(description !== undefined ? { description } : {}),
+    })
 
     if (!updated) {
       return c.json({ error: "NOT_FOUND", message: "Role not found" }, 404)
@@ -328,7 +382,9 @@ rolesRouter.put(
   async (c) => {
     const productId = c.req.param("productId")
     const userRef   = c.req.param("userRef")
-    const body = await c.req.json<{ permission_id: string; granted: boolean }>()
+    const parsedBody = await parseBody(c, UserOverrideBodySchema)
+    if (!parsedBody.ok) return parsedBody.response
+    const body = parsedBody.data
 
     await upsertUserPermissionOverride(productId, userRef, body.permission_id, body.granted)
 
@@ -346,9 +402,10 @@ rolesRouter.post(
   async (c) => {
     const productId = c.req.param("productId")
     const roleId    = c.req.param("roleId")
-    const body = await c.req.json<{ group_name: string }>()
+    const parsedBody = await parseBody(c, SsoMappingBodySchema)
+    if (!parsedBody.ok) return parsedBody.response
 
-    const mapping = await createSsoGroupMapping(productId, body.group_name, roleId)
+    const mapping = await createSsoGroupMapping(productId, parsedBody.data.group_name, roleId)
 
     return c.json(
       { ok: true, data: { id: mapping.id, group_name: mapping.group_name, role_id: mapping.role_id } },
