@@ -21,7 +21,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- API validation errors (400/422): the top-level shape (`error`, `details`) is unchanged, but the zod issue objects inside `details` follow zod 4 — no `received` field, `expected`/`options` become `values`, codes like `invalid_literal`/`invalid_enum_value` become `invalid_value`, and messages are reworded. Clients should key on HTTP status and `path`, not on issue text.
+- API validation errors (400/422): the top-level shape (`error`, `details`) is unchanged, but the zod issue objects inside `details` follow zod 4 — no `received` field, `expected`/`options` become `values`, codes like `invalid_literal`/`invalid_enum_value` become `invalid_value`, and messages are reworded. Clients should key on HTTP status and `path`, not on issue text. `.url()` fields now return the value with surrounding whitespace, tabs and newlines stripped.
 - Pricing section: paid plan cards blurred in community/open-source builds
 - Removed DRAFT banner from `/terms` and `/privacy` pages
 - `docker-publish.yml` removed — image publish now inline in `ci.yml`

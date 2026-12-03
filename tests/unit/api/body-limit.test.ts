@@ -1,8 +1,8 @@
 /**
  * Unit tests: request body size limits — OPS-M-09
  *
- * Bounds the zod 3 array-validation memory DoS (GHSA-mrhx-c7xc-m3w5) on the
- * routes that parse array schemas, plus a global /api/* cap.
+ * Added for the zod 3 array-validation memory DoS (GHSA-mrhx-c7xc-m3w5); kept as
+ * defence in depth after OPS-M-10 (zod 4 + array caps). Plus a global /api/* cap.
  *
  * NF-UNIT-493 through NF-UNIT-499
  */

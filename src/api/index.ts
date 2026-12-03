@@ -170,10 +170,9 @@ app.use("/api/*", cors({
 }))
 
 // ── Request body size limits (OPS-M-09) ──────────────────────────────────────
-// Bounds the zod 3 memory-exhaustion path (GHSA-mrhx-c7xc-m3w5: every failing
-// array element allocates an issue, uncapped) until the zod 4 migration
-// (OPS-M-10). Only these authenticated routes parse array schemas from request
-// bodies; the webhook schemas have none. Registered after CORS so 413s keep
+// Added for the zod 3 memory-exhaustion path (GHSA-mrhx-c7xc-m3w5). OPS-M-10
+// fixed it at the source (zod 4 + .max() caps on request-facing arrays); these
+// limits stay as defence in depth. Registered after CORS so 413s keep
 // CORS headers. The /api/* cap sits far above the largest legitimate body
 // (product-memory `content`, max 500k chars).
 

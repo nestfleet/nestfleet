@@ -191,6 +191,16 @@ Re-measured on `main` @ `cb158ab` before coding: the §2 numbers held (72 TS err
   1-arg form makes the input `unknown`, and `runAgent`'s generics need input === output.
 - `notification-prefs` answers validation failures with **422** (existing contract), not 400; its
   cap test asserts 422.
+- Postmark `Headers` cap is **1000**, not the §3.3 suggestion of 200: an over-cap inbound email is
+  answered 400 and lost after Postmark's retries, so the cap is set ~10x real mail (20-100 headers).
+- §3.3 called the Postmark webhook unauthenticated; it is behind `X-Webhook-Secret` (fail-closed,
+  `src/api/webhooks/email.ts`). The caps still apply — the shared secret is not a size limit.
+- zod 4 `.url()` returns the trimmed, tab/newline-stripped string (zod 3 returned the raw input).
+  Accept/reject is unchanged; noted in CHANGELOG.
+- Added `tests/unit/api/request-array-caps-guard.test.ts` (review follow-up): fails if a `z.array(`
+  in request-facing code (`src/api`, `src/email`, `src/fleet/api`) lacks a `.max(`/`.length(` on
+  the same line. zod 4 only short-circuits on a LEADING size check — never put `.refine()` /
+  `.transform()` before `.max()`.
 
 **Route sweep (zod 3 vs zod 4, same bad inputs):** 127 routes / 668 requests — **0 status-code
 differences**. 13 pre-existing 5xx/timeouts identical on both (roles router 500s on bad bodies;

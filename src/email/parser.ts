@@ -21,7 +21,7 @@ const PostmarkHeaderSchema = z.object({
 })
 
 // .max() caps: zod 4 rejects an oversized array BEFORE validating its elements (GHSA-mrhx-c7xc-m3w5, OPS-M-10).
-// Inbound webhook = unauthenticated input. Limits are ~10x real mail so legit email is never dropped.
+// External input (Postmark, behind the X-Webhook-Secret header). Limits are ~10x real mail so legit email is never dropped.
 export const PostmarkInboundSchema = z.object({
   MessageID:  z.string(),
   From:       z.string(),                       // "Name <email>" or "email"
