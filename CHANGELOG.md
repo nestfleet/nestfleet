@@ -11,6 +11,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- Webhook body-size limits for routes that read the body before authenticating: public contact-form and chat widgets 64 KB, GitHub 25 MB (GitHub's own cap), Stripe 5 MB. `/webhooks/*` was outside the `/api/*` limit and Caddy sets none. The Postmark email webhook stays unlimited on purpose (attachments up to 35 MB; it authenticates first).
+- Roles Studio write routes now validate request bodies (Zod). Malformed bodies returned 500, and `PUT /roles/:roleId/permissions` with `permissions` as a string replaced the role's permissions with single characters. Invalid bodies and unknown permission ids now get 400 `VALIDATION`; nothing is written.
 - zod upgraded 3 → 4.6.7 (OPS-M-10): fixes GHSA-mrhx-c7xc-m3w5 (memory exhaustion on large invalid arrays). Request-facing arrays now have length caps (users `roles` 20 / `productIds` 500, knowledge-asset `sourceRefs` 100, notification-prefs `email_disabled_events` 100, inbound email `Headers` 1000 / `Attachments` 200); larger arrays are rejected with a single validation issue. The temporary CI audit exception (OPS-M-09) is removed.
 - AES-256-GCM encryption key renamed to `SECRET_ENCRYPTION_KEY` (64 hex chars); `ENCRYPTION_KEY` deprecated with warning
 - Internal cron endpoints (`/cases/trigger-triage`, `/notifications/trigger`) now fail-closed when `INTERNAL_CRON_SECRET` is unset
