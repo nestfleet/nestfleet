@@ -37,7 +37,7 @@ const ExternalWebhookBodySchema = z.object({
   senderName:     z.string().min(1).max(200),
   senderRef:      z.string().min(1).max(500),
   message:        z.string().min(1).max(10_000),
-  channelContext: z.record(z.unknown()).optional(),
+  channelContext: z.record(z.string(), z.unknown()).optional(),
 })
 
 // ── Route ─────────────────────────────────────────────────────────────────────

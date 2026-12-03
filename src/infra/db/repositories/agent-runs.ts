@@ -40,7 +40,7 @@ export const AgentRunRowSchema = z.object({
   evidence_chunk_ids:    z.array(z.string()).nullable(),
   output_schema_version: z.string().nullable(),
   output_valid:          z.boolean().nullable(),
-  output_snapshot:       z.record(z.unknown()).nullable(),
+  output_snapshot:       z.record(z.string(), z.unknown()).nullable(),
   error_code:            z.string().nullable(),
   error_message:         z.string().nullable(),
   otel_trace_id:         z.string().nullable(),

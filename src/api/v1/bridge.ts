@@ -37,7 +37,7 @@ const BridgeEventBodySchema = z.object({
   event:         z.string().min(1).max(200),
   sourceProduct: z.string().min(1).max(200),
   targetProduct: z.string().min(1).max(200),
-  payload:       z.record(z.unknown()),
+  payload:       z.record(z.string(), z.unknown()),
 })
 
 // ── POST /api/v1/bridge/event ─────────────────────────────────────────────────

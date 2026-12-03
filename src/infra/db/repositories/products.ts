@@ -27,17 +27,17 @@ export const ProductRowSchema = z.object({
   slug:             z.string(),
   name:             z.string(),
   stage:            ProductStageSchema,
-  support_policy:   z.record(z.unknown()),
+  support_policy:   z.record(z.string(), z.unknown()),
   enabled_channels: z.array(z.string()),
-  lead_assignments: z.record(z.unknown()),
-  llm_config:       z.record(z.unknown()),
-  agent_config:     z.record(z.unknown()),
+  lead_assignments: z.record(z.string(), z.unknown()),
+  llm_config:       z.record(z.string(), z.unknown()),
+  agent_config:     z.record(z.string(), z.unknown()),
   // SLICE-13: CI integration config
-  ci_config:        z.record(z.unknown()),
+  ci_config:        z.record(z.string(), z.unknown()),
   // DEFERRED-21 U-06: per-product accent colour (CSS hex string)
   accent_color:     z.string().default("#6366f1"),
   // FEAT-014: per-product notification preferences
-  notification_preferences: z.record(z.unknown()).optional().default({}),
+  notification_preferences: z.record(z.string(), z.unknown()).optional().default({}),
   created_at:       z.date(),
   updated_at:       z.date(),
 })
@@ -46,25 +46,25 @@ export type ProductRow = z.infer<typeof ProductRowSchema>
 export const ProductInsertSchema = z.object({
   name:             z.string().min(1),
   stage:            ProductStageSchema.default("pre-launch"),
-  support_policy:   z.record(z.unknown()).optional(),
+  support_policy:   z.record(z.string(), z.unknown()).optional(),
   enabled_channels: z.array(z.string()).optional(),
-  lead_assignments: z.record(z.unknown()).optional(),
-  llm_config:       z.record(z.unknown()).optional(),
-  agent_config:     z.record(z.unknown()).optional(),
-  ci_config:        z.record(z.unknown()).optional(),
+  lead_assignments: z.record(z.string(), z.unknown()).optional(),
+  llm_config:       z.record(z.string(), z.unknown()).optional(),
+  agent_config:     z.record(z.string(), z.unknown()).optional(),
+  ci_config:        z.record(z.string(), z.unknown()).optional(),
 })
 export type ProductInsert = z.infer<typeof ProductInsertSchema>
 
 export const ProductUpdateSchema = z.object({
   name:             z.string().min(1).optional(),
   stage:            ProductStageSchema.optional(),
-  support_policy:   z.record(z.unknown()).optional(),
+  support_policy:   z.record(z.string(), z.unknown()).optional(),
   enabled_channels: z.array(z.string()).optional(),
-  lead_assignments: z.record(z.unknown()).optional(),
-  llm_config:       z.record(z.unknown()).optional(),
-  agent_config:     z.record(z.unknown()).optional(),
+  lead_assignments: z.record(z.string(), z.unknown()).optional(),
+  llm_config:       z.record(z.string(), z.unknown()).optional(),
+  agent_config:     z.record(z.string(), z.unknown()).optional(),
   // SLICE-13: CI integration config
-  ci_config:        z.record(z.unknown()).optional(),
+  ci_config:        z.record(z.string(), z.unknown()).optional(),
   // DEFERRED-21 U-06: per-product accent colour
   accent_color:     z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
 })
