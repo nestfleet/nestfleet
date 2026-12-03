@@ -49,7 +49,7 @@ export function normaliseSourceTiers(raw: number[]): number[] {
  * before; Ollama, which ignores them, no longer fails the run when it returns e.g. 84.19.
  * Non-numbers pass through untouched and still fail `z.number()`.
  */
-export function confidenceScoreSchema(description: string): z.ZodType<number, z.ZodTypeDef, number> {
+export function confidenceScoreSchema(description: string): z.ZodType<number, number> {
   // preprocess types its input as `unknown`; the contract with the model is a number, and
   // runAgent's generics need input === output, so the accurate input type is declared here.
   return z.preprocess((raw) => {
@@ -62,11 +62,11 @@ export function confidenceScoreSchema(description: string): z.ZodType<number, z.
       )
     }
     return normalised
-  }, z.number().min(0).max(1).describe(description)) as z.ZodType<number, z.ZodTypeDef, number>
+  }, z.number().min(0).max(1).describe(description)) as z.ZodType<number, number>
 }
 
 /** Shared `sourceTiers` field (auto-reply). Same approach: wire schema unchanged (integer 1–4 items). */
-export function sourceTiersSchema(description: string): z.ZodType<number[], z.ZodTypeDef, number[]> {
+export function sourceTiersSchema(description: string): z.ZodType<number[], number[]> {
   return z.preprocess((raw) => {
     if (!Array.isArray(raw) || !raw.every((t) => typeof t === "number")) return raw
     const tiers = normaliseSourceTiers(raw)
@@ -74,5 +74,5 @@ export function sourceTiersSchema(description: string): z.ZodType<number[], z.Zo
       logger.warn({ rawSourceTiers: raw, sourceTiers: tiers }, "LLM sourceTiers contained invalid entries — dropped")
     }
     return tiers
-  }, z.array(z.number().int().min(1).max(4)).describe(description)) as z.ZodType<number[], z.ZodTypeDef, number[]>
+  }, z.array(z.number().int().min(1).max(4)).describe(description)) as z.ZodType<number[], number[]>
 }
